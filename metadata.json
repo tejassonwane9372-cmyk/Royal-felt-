@@ -1,0 +1,6 @@
+{
+  "name": "Royal Felt",
+  "description": "Skill-based multiplayer card gaming lounge featuring Rummy, Teen Patti, Pappu, wallet deposits/withdrawals, KYC verification, referrals, and an admin dispute panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

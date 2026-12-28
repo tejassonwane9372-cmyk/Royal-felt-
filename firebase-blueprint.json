@@ -1,0 +1,199 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated player profile, sandbox wallet balance, stats, KYC status, and anti-fraud risk score.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID owning this profile." },
+        "displayName": { "type": "string", "description": "Player display name." },
+        "email": { "type": "string", "description": "Google account or phone fallback email (PII restricted to owner/admin)." },
+        "phoneNumber": { "type": "string", "description": "Optional verified or linked mobile number in E.164 format." },
+        "photoUrl": { "type": "string", "description": "Optional avatar URL." },
+        "referralCode": { "type": "string", "description": "Unique 8-character uppercase referral invite code." },
+        "referredBy": { "type": "string", "description": "Optional referral code used during onboarding." },
+        "balanceCents": { "type": "integer", "description": "Current playable sandbox wallet balance in USD cents." },
+        "bonusBalanceCents": { "type": "integer", "description": "Promotional referral/welcome bonus balance in cents." },
+        "totalEarnedCents": { "type": "integer", "description": "Cumulative winnings in cents." },
+        "totalWageredCents": { "type": "integer", "description": "Cumulative entry stakes in cents." },
+        "matchesPlayed": { "type": "integer", "description": "Total completed matches." },
+        "matchesWon": { "type": "integer", "description": "Total matches won." },
+        "winStreak": { "type": "integer", "description": "Current consecutive win streak." },
+        "kycStatus": { "type": "string", "enum": ["NOT_SUBMITTED", "PENDING", "VERIFIED", "REJECTED"] },
+        "accountStatus": { "type": "string", "enum": ["ACTIVE", "FLAGGED", "SUSPENDED"] },
+        "riskScore": { "type": "integer", "description": "Anti-fraud risk score from 0 to 100." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "displayName", "email", "referralCode", "balanceCents", "bonusBalanceCents", "totalEarnedCents", "totalWageredCents", "matchesPlayed", "matchesWon", "winStreak", "kycStatus", "accountStatus", "riskScore", "createdAt", "updatedAt"]
+    },
+    "ReferralCode": {
+      "title": "ReferralCode",
+      "description": "Public non-PII lookup record mapping an invite code to its owner.",
+      "type": "object",
+      "properties": {
+        "ownerUserId": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "code": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUserId", "ownerName", "code", "createdAt"]
+    },
+    "ReferralEntry": {
+      "title": "ReferralEntry",
+      "description": "Individual invited friend record under a player's referrals subcollection.",
+      "type": "object",
+      "properties": {
+        "referredUid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "bonusCents": { "type": "integer" },
+        "status": { "type": "string", "enum": ["CREDITED", "PENDING"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referredUid", "displayName", "bonusCents", "status", "createdAt"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Ledger record for Stripe/PayPal sandbox deposits, withdrawals, buy-ins, wins, bonuses, and dispute refunds.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["DEPOSIT", "WITHDRAWAL", "MATCH_WIN", "MATCH_BUYIN", "REFERRAL_BONUS", "DAILY_BONUS", "DISPUTE_REFUND"] },
+        "gateway": { "type": "string", "enum": ["STRIPE", "PAYPAL", "UPI", "WALLET", "SYSTEM"] },
+        "amountCents": { "type": "integer" },
+        "status": { "type": "string", "enum": ["PENDING", "COMPLETED", "FLAGGED", "REJECTED"] },
+        "referenceId": { "type": "string" },
+        "description": { "type": "string" },
+        "sandboxMode": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "gateway", "amountCents", "status", "referenceId", "description", "sandboxMode", "createdAt", "updatedAt"]
+    },
+    "KycSubmission": {
+      "title": "KycSubmission",
+      "description": "Player identity verification submission reviewed by admins.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "documentType": { "type": "string", "enum": ["PASSPORT", "NATIONAL_ID", "DRIVERS_LICENSE", "AADHAAR", "PAN"] },
+        "documentLast4": { "type": "string" },
+        "country": { "type": "string" },
+        "dateOfBirth": { "type": "string" },
+        "documentAttached": { "type": "boolean" },
+        "documentHint": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "VERIFIED", "REJECTED"] },
+        "reviewerNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "documentType", "documentLast4", "country", "dateOfBirth", "documentAttached", "documentHint", "status", "createdAt", "updatedAt"]
+    },
+    "GameRoom": {
+      "title": "GameRoom",
+      "description": "Real-time multiplayer table state for Rummy, Teen Patti, Pappu, and Andar Bahar.",
+      "type": "object",
+      "properties": {
+        "hostId": { "type": "string" },
+        "hostName": { "type": "string" },
+        "gameType": { "type": "string", "enum": ["RUMMY", "TEEN_PATTI", "PAPPU", "ANDAR_BAHAR"] },
+        "title": { "type": "string" },
+        "stakeCents": { "type": "integer" },
+        "maxPlayers": { "type": "integer" },
+        "playerIds": { "type": "array" },
+        "playerNames": { "type": "array" },
+        "potCents": { "type": "integer" },
+        "roundNumber": { "type": "integer" },
+        "status": { "type": "string", "enum": ["WAITING", "PLAYING", "FINISHED"] },
+        "winnerId": { "type": "string" },
+        "winnerName": { "type": "string" },
+        "lastActionText": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hostId", "hostName", "gameType", "title", "stakeCents", "maxPlayers", "playerIds", "playerNames", "potCents", "roundNumber", "status", "lastActionText", "createdAt", "updatedAt"]
+    },
+    "RoomEvent": {
+      "title": "RoomEvent",
+      "description": "Live multiplayer move/chat feed event inside a game room.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "actionType": { "type": "string", "enum": ["JOIN", "MOVE", "BET", "ROLL", "SHOW", "WIN", "SYSTEM"] },
+        "message": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "senderId", "senderName", "actionType", "message", "createdAt"]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Immutable completed match history entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "roomId": { "type": "string" },
+        "gameType": { "type": "string", "enum": ["RUMMY", "TEEN_PATTI", "PAPPU", "ANDAR_BAHAR"] },
+        "entryFeeCents": { "type": "integer" },
+        "payoutCents": { "type": "integer" },
+        "netCents": { "type": "integer" },
+        "result": { "type": "string", "enum": ["WIN", "LOSS", "DRAW"] },
+        "opponentSummary": { "type": "string" },
+        "scoreDetail": { "type": "string" },
+        "durationSeconds": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "gameType", "entryFeeCents", "payoutCents", "netCents", "result", "opponentSummary", "scoreDetail", "durationSeconds", "createdAt"]
+    },
+    "DisputeTicket": {
+      "title": "DisputeTicket",
+      "description": "Player match dispute submitted for admin resolution.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "matchId": { "type": "string" },
+        "gameType": { "type": "string", "enum": ["RUMMY", "TEEN_PATTI", "PAPPU", "ANDAR_BAHAR"] },
+        "reason": { "type": "string" },
+        "description": { "type": "string" },
+        "requestedRefundCents": { "type": "integer" },
+        "status": { "type": "string", "enum": ["OPEN", "INVESTIGATING", "RESOLVED_REFUND", "REJECTED"] },
+        "adminNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "matchId", "gameType", "reason", "description", "requestedRefundCents", "status", "createdAt", "updatedAt"]
+    },
+    "FraudAlert": {
+      "title": "FraudAlert",
+      "description": "Anti-fraud anomaly signal queued for admin inspection.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "category": { "type": "string", "enum": ["VELOCITY", "HIGH_STAKE", "WITHDRAWAL_SPIKE", "MULTI_ACCOUNT", "KYC_MISMATCH"] },
+        "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH"] },
+        "scoreDelta": { "type": "integer" },
+        "summary": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "REVIEWED", "DISMISSED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "category", "severity", "scoreDelta", "summary", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Owner/admin user profiles." },
+    "/users/{userId}/referrals/{referredUid}": { "schema": { "$ref": "#/entities/ReferralEntry" }, "description": "Invited friends under a user." },
+    "/referral_codes/{code}": { "schema": { "$ref": "#/entities/ReferralCode" }, "description": "Public code-to-owner lookup." },
+    "/wallet_transactions/{txId}": { "schema": { "$ref": "#/entities/WalletTransaction" }, "description": "Deposit, withdrawal, and game ledger." },
+    "/kyc_submissions/{userId}": { "schema": { "$ref": "#/entities/KycSubmission" }, "description": "KYC verification records." },
+    "/game_rooms/{roomId}": { "schema": { "$ref": "#/entities/GameRoom" }, "description": "Real-time multiplayer rooms." },
+    "/game_rooms/{roomId}/events/{eventId}": { "schema": { "$ref": "#/entities/RoomEvent" }, "description": "Multiplayer table event feed." },
+    "/matches/{matchId}": { "schema": { "$ref": "#/entities/MatchRecord" }, "description": "Completed match history." },
+    "/disputes/{disputeId}": { "schema": { "$ref": "#/entities/DisputeTicket" }, "description": "Match dispute queue." },
+    "/fraud_alerts/{alertId}": { "schema": { "$ref": "#/entities/FraudAlert" }, "description": "Anti-fraud alerts for admin review." }
+  }
+}
